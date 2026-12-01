@@ -1,35 +1,47 @@
-// Dear Data 100: my gym log
-// Each circle = one exercise. Size = weight (kg). Colour = muscle group.
-
-Table table;
+// Dear Data 100: my gym log. One Lift object per row of data.csv.
+ArrayList<Lift> lifts = new ArrayList<Lift>();
 
 void setup() {
   size(900, 400);
-  table = loadTable("data.csv", "header");
-  println(table.getRowCount() + " rows loaded");
   noStroke();
+  Table table = loadTable("data.csv", "header");
+  for (TableRow row : table.rows()) {
+    lifts.add(new Lift(row.getString("muscle"),
+                       row.getString("exercise"),
+                       row.getFloat("weight_kg")));
+  }
+  println(lifts.size() + " lifts loaded");
 }
 
 void draw() {
   background(255);
-  int n = table.getRowCount();
-  float gap = (width - 60) / float(max(n - 1, 1));
-  for (int i = 0; i < n; i++) {
-    TableRow row = table.getRow(i);
-    float w = row.getFloat("weight_kg");
-    String muscle = row.getString("muscle");
-    float d = sizeFromWeight(w);
-    fill(colourFor(muscle));
-    ellipse(30 + i * gap, height / 2, d, d);
+  float gap = (width - 60) / float(max(lifts.size() - 1, 1));
+  for (int i = 0; i < lifts.size(); i++) {
+    lifts.get(i).display(30 + i * gap, height / 2);
   }
 }
 
-// Takes a weight and returns a circle size
-float sizeFromWeight(float w) {
-  return w * 0.4;
+class Lift {
+  String muscle;
+  String exercise;
+  float weight;
+
+  Lift(String m, String e, float w) {   // constructor: sets up one Lift
+    muscle = m;
+    exercise = e;
+    weight = w;
+  }
+
+  float diameter() {                    // method that returns a value
+    return weight * 0.4;
+  }
+
+  void display(float x, float y) {
+    fill(colourFor(muscle));
+    ellipse(x, y, diameter(), diameter());
+  }
 }
 
-// Takes a muscle name and returns a colour
 color colourFor(String m) {
   if (m.equals("chest")) return color(220, 60, 60);
   if (m.equals("shoulders")) return color(240, 150, 40);
